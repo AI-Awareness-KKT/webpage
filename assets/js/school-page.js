@@ -16,9 +16,9 @@ document.getElementById("schoolDate").textContent =
 
 const gallery = document.getElementById("schoolGallery");
 
-for(let i = 1; i <= school.images; i++){
+schoolImages(school).forEach(src => {
   const div = document.createElement("div");
   div.className = "gallery-item";
-  div.innerHTML = `<img src="${school.folder}/${i}.jpg">`;
+  div.innerHTML = `<img src="${src}" loading="lazy">`;
   gallery.appendChild(div);
-}
+});

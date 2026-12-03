@@ -2,26 +2,37 @@ const randomGallery = document.getElementById("randomGallery");
 const schoolTable = document.getElementById("schoolTable");
 
 /* ---- RANDOM IMAGES (LEFT) ---- */
-let allImages = [];
+const HIGHLIGHT_COUNT = 20;
+
+function shuffle(arr){
+  for(let i = arr.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// Schools with a "highlight" number always get that many photos in the highlights;
+// the remaining slots are filled with random photos from all schools.
+let featured = [];
+let others = [];
 
 schools.forEach(school => {
-  for(let i = 1; i <= school.images; i++){
-    allImages.push({
-      src: `${school.folder}/${i}.jpg`,
-      school: school.id
-    });
-  }
+  const imgs = shuffle(schoolImages(school).map(src => ({ src: src, school: school.id })));
+  const n = school.highlight || 0;
+  featured = featured.concat(imgs.slice(0, n));
+  others = others.concat(imgs.slice(n));
 });
 
-// Shuffle
-allImages.sort(() => Math.random() - 0.5);
+const allImages = shuffle(
+  featured.concat(shuffle(others).slice(0, Math.max(0, HIGHLIGHT_COUNT - featured.length)))
+);
 
-// Render limited random images
-allImages.slice(0, 20).forEach(img => {
+allImages.forEach(img => {
   const div = document.createElement("div");
   div.className = "gallery-item";
-  div.innerHTML = `<img src="${img.src}" />`;
-  randomGallery.appendChild(div);
+  div.innerHTML = `<img src="${img.src}" loading="lazy" />`;
+  if(randomGallery) randomGallery.appendChild(div);
 });
 
 /* ---- SCHOOL TABLE (RIGHT) ---- */
@@ -31,5 +42,5 @@ schools.forEach(school => {
   row.onclick = () => {
     window.location.href = `school.html?id=${school.id}`;
   };
-  schoolTable.appendChild(row);
+  if(schoolTable) schoolTable.appendChild(row);
 });
